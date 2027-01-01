@@ -1,0 +1,65 @@
+.camera {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--view);
+  visibility: hidden;
+
+  :global([data-move]) & {
+    display: block;
+  }
+}
+
+.motion {
+  position: fixed;
+  z-index: 3;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(11 16 23 / 0.82);
+  box-shadow: inset 0 0 0 1.5px rgb(244 239 228 / 0.5); // keeps the circle visible on dark pictures
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--lamp);
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  path:last-child {
+    display: none;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  &[data-off] path:first-child {
+    display: none;
+  }
+
+  &[data-off] path:last-child {
+    display: block;
+  }
+
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    right: 12px;
+    bottom: 12px;
+  }
+}

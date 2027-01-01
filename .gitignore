@@ -3,3 +3,8 @@ node_modules/
 .vs/
 /.next/
 .DS_Store
+# made by scripts/room
+/scripts/room/out/
+/scripts/room/*.npy
+/scripts/room/*.png
+/scripts/room/lights.json

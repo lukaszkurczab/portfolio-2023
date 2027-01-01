@@ -1,45 +1,45 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import styles from "./styles.module.scss";
+
+const title = "Fitaly Support";
+const description =
+  "Fitaly is an internal utility application currently in limited early release.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  openGraph: { title, description, type: "website" },
+  twitter: { card: "summary", title, description },
+};
 
 export default function SupportPage() {
   return (
-    <main className={styles.landingPage}>
-      <h2 className={styles.support__title}>Fitaly Support</h2>
+    <main>
+      <h1>Fitaly Support</h1>
 
-      <section className={styles.support__section}>
-        <h3 className={styles.support__sectionTitle}>Fitaly</h3>
-        <p className={styles.support__text}>
+      <section>
+        <h2>Fitaly</h2>
+        <p>
           Fitaly is an internal utility application currently in limited early
           release. It provides access to a set of basic tools used for testing
           core workflows, data handling, and interface behavior.
         </p>
-        <p className={styles.support__text}>
+        <p>
           If you have been invited to try this build and need assistance, please
           use the contact information below.
         </p>
       </section>
 
-      <section className={styles.support__section}>
-        <h3 className={styles.support__sectionTitle}>Contact</h3>
-        <p className={styles.support__text}>
-          For support, feedback or bug reports, contact:
-        </p>
-        <a
-          href="mailto:lukasz.kurczab@gmail.com"
-          className={styles.support__link}
-        >
-          lukasz.kurczab@gmail.com
-        </a>
+      <section>
+        <h2>Contact</h2>
+        <p>For support, feedback or bug reports, contact:</p>
+        <a href="mailto:lukasz.kurczab@gmail.com">lukasz.kurczab@gmail.com</a>
       </section>
 
-      <section className={styles.support__section}>
-        <h3 className={styles.support__sectionTitle}>Privacy Policy</h3>
-        <p className={styles.support__text}>
-          You can view the full privacy policy here:
-        </p>
-        <Link href="/fitaly/privacy" className={styles.support__link}>
-          View Privacy Policy
-        </Link>
+      <section>
+        <h2>Privacy Policy</h2>
+        <p>You can view the full privacy policy here:</p>
+        <Link href="/fitaly/privacy">View Privacy Policy</Link>
       </section>
     </main>
   );

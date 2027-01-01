@@ -1,0 +1,716 @@
+// A pane of tinted glass with the room behind it. The rim is bright on the side of the nearest lamp.
+@mixin glass {
+  position: relative;
+  padding: var(--pad);
+  border-radius: 26px;
+  background: rgb(var(--tint) / 0.94);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 36px rgb(255 255 255 / 0.035),
+    0 28px 64px -22px rgb(0 0 0 / 0.6);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      var(--from),
+      rgb(var(--rim) / 0.85),
+      rgb(var(--rim) / 0.16) 30%,
+      rgb(255 255 255 / 0.07) 65%,
+      rgb(255 255 255 / 0.26)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  // without blur, or when less transparency is asked for, the pane stays solid
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not ((prefers-reduced-transparency: reduce) or (prefers-contrast: more)) {
+      background:
+        linear-gradient(
+          var(--from),
+          rgb(var(--rim) / 0.1),
+          transparent 42%
+        ),
+        rgb(var(--tint) / var(--deep, 0.5));
+      -webkit-backdrop-filter: blur(20px) saturate(1.7);
+      backdrop-filter: blur(20px) saturate(1.7);
+    }
+  }
+}
+
+// A stop: the picture holds still behind the text; with motion on, a gap below it gives the camera room to travel.
+.stop {
+  --asp: 0;
+  --pad: clamp(24px, 2.3vw, 40px);
+  --tint: 21 19 16;
+  --rim: 255 214 164;
+  --from: 225deg;
+  --crop: 0vw;
+  --h: max(var(--asp) * 100vw - var(--crop), var(--view));
+  position: relative;
+  display: grid;
+  grid-template: auto 0 / 100%;
+}
+
+.shot {
+  grid-area: 1 / 1 / 3 / 2;
+  position: sticky;
+  top: min(0px, var(--view) - var(--h));
+  height: var(--h);
+  align-self: start;
+  overflow: hidden;
+  background: var(--tiny-d) 50% var(--y, 50%) / cover;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% var(--y, 50%);
+    color: transparent;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.text {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 64px var(--edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+:global([data-move]) {
+  .hero,
+  .exp {
+    grid-template-rows: auto var(--way, 50vh);
+  }
+
+  .phone {
+    grid-template-rows: auto var(--way, 60vh);
+  }
+
+  // shorter where the camera hurries past a bare wall (BARE in scripts/room/shots.py)
+  .mac {
+    grid-template-rows: auto var(--way, 34vh);
+  }
+
+  .door {
+    grid-template-rows: auto 64vh;
+  }
+}
+
+.hero {
+  --y: 100%;
+  --tint: 12 20 32;
+}
+
+.phone {
+  --y: 60%;
+  --deep: 0.62; // it passes over the white pages
+  --tint: 11 17 26;
+}
+
+.mac {
+  --y: 35%;
+  --tint: 17 17 20;
+}
+
+.exp {
+  --from: 300deg;
+}
+
+.door {
+  --from: 270deg;
+}
+
+.end {
+  --y: 100%;
+  --tint: 12 20 32;
+}
+
+// the name stays on the sky: the lights begin 37% of the width above the bottom edge
+.hero .text {
+  justify-content: flex-start;
+  padding-top: max(72px, min(180px, 100svh - 48.5vw));
+}
+
+.hero nav {
+  position: absolute;
+  top: 20px;
+  right: var(--edge);
+  display: flex;
+  gap: 36px;
+  font-size: 17px;
+
+  a {
+    text-decoration: none;
+  }
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pane,
+.about {
+  @include glass;
+
+  margin-left: calc(var(--pad) * -1);
+  max-width: 100%;
+}
+
+.about {
+  width: fit-content;
+  margin-top: 28px;
+}
+
+.role,
+.what {
+  font-family: var(--display), serif;
+  font-weight: 500;
+}
+
+.who h1 {
+  font-size: clamp(56px, 7.4vw, 128px);
+  line-height: 0.95;
+  white-space: nowrap;
+  margin-left: -0.03em;
+}
+
+.role {
+  font-size: clamp(27px, 2.7vw, 40px);
+  line-height: 1.2;
+  margin-top: 14px;
+  color: var(--lamp);
+}
+
+.lead {
+  font-size: 1.17em;
+  max-width: 31em;
+}
+
+.tech {
+  font-size: 1.17em;
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+.now {
+  color: var(--soft);
+  margin-top: 16px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin-top: 18px;
+}
+
+.phone .pane {
+  width: min(47vw, 710px);
+}
+
+.mac .pane {
+  width: min(38vw, 690px);
+}
+
+.short .pane {
+  width: min(42vw, 720px);
+}
+
+.end .pane {
+  width: min(33vw, 560px);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  img {
+    width: 60px;
+    height: 60px;
+    margin-left: -5px;
+  }
+}
+
+.title {
+  font-family: var(--display), serif;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  font-size: clamp(56px, 6.2vw, 104px);
+  line-height: 1;
+}
+
+.mac .title,
+.short .title {
+  font-size: clamp(40px, 4.2vw, 76px);
+}
+
+.mac .title {
+  font-size: clamp(34px, 3.85vw, 72px);
+  white-space: nowrap;
+}
+
+.short .title {
+  text-wrap: balance;
+}
+
+.what {
+  font-size: clamp(24px, 2.2vw, 36px);
+  line-height: 1.25;
+  margin-top: 16px;
+  text-wrap: balance;
+}
+
+.how {
+  margin-top: 14px;
+  color: var(--soft);
+}
+
+.parts {
+  margin-top: 24px;
+  display: grid;
+  gap: 14px;
+
+  b {
+    display: block;
+    font-weight: 600;
+    color: var(--lamp);
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+}
+
+.parts li,
+.jobs li,
+.facts li,
+.when,
+.lead,
+.how {
+  text-wrap: pretty;
+}
+
+.built {
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+.closeup {
+  display: none;
+}
+
+.rows {
+  margin-top: 20px;
+  font-size: 1.17em;
+
+  li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+
+  a {
+    display: flex;
+    min-height: 56px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+}
+
+.firm {
+  margin-top: 28px;
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--lamp);
+}
+
+.when {
+  font-weight: 600;
+}
+
+.jobs {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+
+  b {
+    font-weight: 600;
+  }
+}
+
+.facts {
+  margin-top: 28px;
+  display: grid;
+  gap: 16px;
+  font-size: 1.1em;
+
+  a {
+    display: flex;
+    width: max-content;
+  }
+}
+
+// Portrait: its own renders. Sizes follow the width, so words and objects keep their places.
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .stop {
+    --u: 1vw; // unit of type
+    --way: 38vh; // the camera also travels while the tall text scrolls away
+    --y: 0%;
+    --pad: calc(var(--u) * 4.6);
+    font-size: clamp(14.5px, var(--u) * 4.25, 30px);
+    line-height: 1.45;
+  }
+
+  .shot {
+    background-image: var(--tiny-m);
+  }
+
+  .hero {
+    --asp: 2.2;
+  }
+
+  .phone {
+    --asp: 3.7;
+    --head: calc(226vw - var(--crop));
+  }
+
+  .mac {
+    --way: 14vh;
+    --asp: 3.4;
+    --head: calc(182vw - var(--crop));
+  }
+
+  .short {
+    --asp: 2.2;
+    --head: auto;
+  }
+
+  // the page ends here: the window stays on the last screen
+  .end {
+    --h: var(--view);
+  }
+
+  .text {
+    padding: 0 3vw 14vw;
+    display: grid;
+    grid-template: var(--head, auto) auto / 100%;
+    align-content: start;
+    min-height: var(--h);
+  }
+
+  .hero .text {
+    min-height: max(100svh, 205vw);
+    padding-top: 0;
+  }
+
+  :global([data-move]) .door {
+    grid-template-rows: auto 54vh;
+  }
+
+  // a long text: it passes over the picture, then the shelf behind it shows
+  .exp {
+    --way: 22vh;
+  }
+
+  .exp .text {
+    padding-bottom: 84vw;
+  }
+
+  .pane {
+    display: contents;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  .head,
+  .rest {
+    @include glass;
+  }
+
+  .head {
+    margin-top: calc(var(--u) * 3);
+    align-self: start;
+  }
+
+  .rest {
+    grid-row: 3;
+  }
+
+  .hero nav {
+    position: static;
+    justify-content: space-between;
+    gap: 0;
+    padding: 12px 3.2vw 0;
+    font-size: 1em;
+  }
+
+  .who {
+    margin-top: calc(var(--u) * 3);
+  }
+
+  .who h1,
+  .role {
+    padding-left: var(--pad);
+  }
+
+  .about {
+    width: auto;
+    margin: calc(var(--u) * 4) 0 0;
+  }
+
+  .who h1 {
+    white-space: normal;
+    font-size: calc(var(--u) * 19.5);
+    line-height: 0.9;
+  }
+
+  .role {
+    font-size: calc(var(--u) * 6.9);
+    margin-top: calc(var(--u) * 3);
+  }
+
+  .lead,
+  .tech {
+    font-size: 1.06em;
+  }
+
+  .tech,
+  .now {
+    margin-top: calc(var(--u) * 2.8);
+  }
+
+  .links {
+    margin-top: calc(var(--u) * 1.5);
+    gap: 0 calc(var(--u) * 3.2);
+    padding-right: max(0px, 64px - 3vw - var(--pad)); // the stop button's corner
+  }
+
+  // set by Room while the camera travels: words never cross a lit screen
+  .stop[data-arriving] {
+    .head {
+      position: fixed;
+      top: 0;
+      left: 3vw;
+      right: 3vw;
+    }
+  }
+
+  .stop[data-leaving] {
+    .rest:not(:focus-within) {
+      mask: linear-gradient(transparent var(--cut), #000 calc(var(--cut) + 28px));
+    }
+  }
+
+  .name {
+    gap: calc(var(--u) * 3.5);
+
+    img {
+      width: calc(var(--u) * 12.5);
+      height: calc(var(--u) * 12.5);
+    }
+  }
+
+  .title {
+    font-size: calc(var(--u) * 14.5);
+  }
+
+  .mac .title {
+    font-size: calc(var(--u) * 10.2);
+  }
+
+  .short .title {
+    font-size: calc(var(--u) * 11.6);
+  }
+
+  .what {
+    font-size: calc(var(--u) * 6.1);
+    line-height: 1.2;
+    margin-top: calc(var(--u) * 2.6);
+  }
+
+  .how {
+    margin-top: calc(var(--u) * 2.4);
+  }
+
+  .parts {
+    margin-top: 0;
+    gap: calc(var(--u) * 4);
+  }
+
+  .closeup {
+    display: block;
+    grid-row: 2;
+    width: 100%;
+    height: auto;
+    margin-bottom: calc(var(--u) * 6);
+    border-radius: calc(var(--u) * 3);
+  }
+
+  .firm {
+    margin-top: calc(var(--u) * 3.4);
+  }
+
+  .jobs {
+    margin-top: calc(var(--u) * 1);
+    gap: calc(var(--u) * 1);
+  }
+
+  .facts {
+    margin-top: calc(var(--u) * 5);
+    gap: calc(var(--u) * 3);
+  }
+}
+
+// Tablets: the screen is too short for the whole portrait picture, so type shrinks and the picture is cropped to its object.
+@media (min-width: 600px) and (min-aspect-ratio: 5/8) and (max-aspect-ratio: 1/1) {
+  .stop {
+    --u: calc(var(--view) / 216);
+  }
+
+  .hero,
+  .short {
+    --h: var(--view);
+    --y: 72%;
+  }
+
+  .hero .text {
+    min-height: 100svh;
+  }
+
+  .exp {
+    --y: 57%;
+  }
+
+  .door {
+    --y: 60%;
+  }
+
+  .end {
+    --y: 48%;
+  }
+
+  .phone {
+    --y: 100%;
+    --crop: calc(81vw - var(--u) * 70);
+  }
+
+  .mac {
+    --y: 100%;
+    --crop: calc(64vw - var(--u) * 45);
+  }
+
+  .closeup {
+    display: none;
+  }
+}
+
+// Set by Room when enlarged text no longer fits above the objects: plain column, words below each picture.
+:global([data-big]) {
+  .stop {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shot {
+    position: relative;
+    top: 0;
+    width: 100%;
+    height: 100vw;
+    flex: none;
+  }
+
+  .hero {
+    --y: 72%;
+
+    .shot {
+      order: 1;
+    }
+  }
+
+  .short {
+    --y: 72%;
+  }
+
+  .phone {
+    --y: 33%;
+  }
+
+  .mac {
+    --y: 23%;
+  }
+
+  .text,
+  .hero .text {
+    min-height: 0;
+    padding-block: 24px 48px;
+    overflow-wrap: anywhere;
+    display: block;
+  }
+
+  .about,
+  .head,
+  .rest {
+    margin: 0 0 24px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  .who h1,
+  .role {
+    padding-left: 0;
+  }
+
+  .hero nav,
+  .name {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .title,
+  .who h1 {
+    font-size: min(calc(var(--u) * 11), 1.9em);
+    line-height: 1.1;
+    white-space: normal;
+  }
+}
